@@ -32,6 +32,27 @@ $('hi').textContent=String(hi).padStart(4,'0');
 function resize(){const r=canvas.getBoundingClientRect();dpr=Math.min(devicePixelRatio||1,2);W=Math.max(1,r.width);H=Math.max(1,r.height);canvas.width=Math.round(W*dpr);canvas.height=Math.round(H*dpr);ctx.setTransform(dpr,0,0,dpr,0,0);catcher.x=Math.min(W-catcher.w/2,Math.max(catcher.w/2,catcher.x||W/2));draw()}
 new ResizeObserver(resize).observe(canvas);
 function beep(f=440,d=.07,type='square',v=.06){try{if(!audio){const A=window.AudioContext||window.webkitAudioContext;if(!A)return;audio=new A()}if(audio.state==='suspended')audio.resume();const o=audio.createOscillator(),g=audio.createGain();o.type=type;o.frequency.value=f;g.gain.setValueAtTime(v,audio.currentTime);g.gain.exponentialRampToValueAtTime(.001,audio.currentTime+d);o.connect(g);g.connect(audio.destination);o.start();o.stop(audio.currentTime+d)}catch(e){}}
+function catchSound(){
+ try{
+  if(!audio){const A=window.AudioContext||window.webkitAudioContext;if(!A)return;audio=new A()}
+  if(audio.state==='suspended')audio.resume();
+  const now=audio.currentTime;
+  // Pulso grave, curto e quadrado, com queda de frequência no estilo do Atari 2600
+  const osc=audio.createOscillator(),gain=audio.createGain();
+  osc.type='square';
+  osc.frequency.setValueAtTime(185,now);
+  osc.frequency.exponentialRampToValueAtTime(82,now+.115);
+  gain.gain.setValueAtTime(.105,now);
+  gain.gain.exponentialRampToValueAtTime(.001,now+.14);
+  osc.connect(gain);gain.connect(audio.destination);
+  osc.start(now);osc.stop(now+.145);
+  // Pequeno clique de ataque para dar definição à coleta
+  const click=audio.createOscillator(),cg=audio.createGain();
+  click.type='triangle';click.frequency.setValueAtTime(330,now);
+  cg.gain.setValueAtTime(.035,now);cg.gain.exponentialRampToValueAtTime(.001,now+.035);
+  click.connect(cg);cg.connect(audio.destination);click.start(now);click.stop(now+.04);
+ }catch(e){}
+}
 function explosionSound(){
  try{
   if(!audio){const A=window.AudioContext||window.webkitAudioContext;if(!A)return;audio=new A()}
@@ -78,7 +99,7 @@ function update(dt){
  spawn-=dt;if(spawn<=0){bomb();if(level>=3&&Math.random()<Math.min(.55,.12+level*.025))bomb();spawn=Math.max(.28,1.05-level*.065)}for(let i=bombs.length-1;i>=0;i--){const b=bombs[i];b.y+=b.vy*dt*60;b.spin+=dt*5;
 const catcherY=H-65,tiers=[catcherY,catcherY-42,catcherY-84].slice(3-lives);let caught=false;
 for(let j=0;j<tiers.length;j++){const y=tiers[j];if(b.y+b.r>=y-5&&b.y-b.r<=y+8&&Math.abs(b.x-catcher.x)<=catcher.w/2+3){caught=true;break}}
-if(caught){burst(b.x,b.y);bombs.splice(i,1);score+=10;beep(720+Math.min(level,8)*45,.055,'square',.045);const next=1+Math.floor(score/150);if(next>level){level=next;beep(980,.18,'triangle',.08)}if(score>hi){hi=score;localStorage.setItem('kaboom-hi',hi)}hud();continue}
+if(caught){burst(b.x,b.y);bombs.splice(i,1);const previousScore=score;score+=10;catchSound();if(Math.floor(score/1000)>Math.floor(previousScore/1000)&&lives<3){lives++;beep(520,.16,'triangle',.07)}const next=1+Math.floor(score/150);if(next>level){level=next;beep(980,.18,'triangle',.08)}if(score>hi){hi=score;localStorage.setItem('kaboom-hi',hi)}hud();continue}
 if(b.y>H-18){lose(b);break}}
 for(let i=particles.length-1;i>=0;i--){const p=particles[i];p.x+=p.vx*dt*60;p.y+=p.vy*dt*60;p.t-=dt;if(p.t<=0)particles.splice(i,1)}}
 function drawBomber(){
