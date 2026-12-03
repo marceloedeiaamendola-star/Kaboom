@@ -36,31 +36,35 @@ function explosionSound(){
  try{
   if(!audio){const A=window.AudioContext||window.webkitAudioContext;if(!A)return;audio=new A()}
   if(audio.state==='suspended')audio.resume();
-  const now=audio.currentTime;
-  // Ruído curto e forte para o estalo da explosão
-  const length=Math.floor(audio.sampleRate*.42),buffer=audio.createBuffer(1,length,audio.sampleRate),data=buffer.getChannelData(0);
-  for(let i=0;i<length;i++){const fade=Math.pow(1-i/length,2.1);data[i]=(Math.random()*2-1)*fade}
+  const now=audio.currentTime,duration=1.45;
+  // Cauda longa de ruído filtrado, como uma detonação mais encorpada
+  const length=Math.floor(audio.sampleRate*duration),buffer=audio.createBuffer(1,length,audio.sampleRate),data=buffer.getChannelData(0);
+  for(let i=0;i<length;i++){
+   const t=i/length,fade=Math.pow(1-t,1.35);
+   data[i]=(Math.random()*2-1)*fade;
+  }
   const noise=audio.createBufferSource(),ng=audio.createGain(),filter=audio.createBiquadFilter();
-  noise.buffer=buffer;filter.type='lowpass';filter.frequency.setValueAtTime(1800,now);filter.frequency.exponentialRampToValueAtTime(180,now+.38);
-  ng.gain.setValueAtTime(.42,now);ng.gain.exponentialRampToValueAtTime(.001,now+.42);
-  noise.connect(filter);filter.connect(ng);ng.connect(audio.destination);noise.start(now);noise.stop(now+.43);
-  // Grave descendente dá corpo ao impacto
+  noise.buffer=buffer;filter.type='lowpass';
+  filter.frequency.setValueAtTime(2400,now);filter.frequency.exponentialRampToValueAtTime(120,now+duration);
+  ng.gain.setValueAtTime(.52,now);ng.gain.setValueAtTime(.34,now+.12);ng.gain.exponentialRampToValueAtTime(.001,now+duration);
+  noise.connect(filter);filter.connect(ng);ng.connect(audio.destination);noise.start(now);noise.stop(now+duration);
+  // Impacto grave e prolongado
   const osc=audio.createOscillator(),og=audio.createGain();osc.type='sine';
-  osc.frequency.setValueAtTime(105,now);osc.frequency.exponentialRampToValueAtTime(38,now+.32);
-  og.gain.setValueAtTime(.32,now);og.gain.exponentialRampToValueAtTime(.001,now+.36);
-  osc.connect(og);og.connect(audio.destination);osc.start(now);osc.stop(now+.37);
+  osc.frequency.setValueAtTime(125,now);osc.frequency.exponentialRampToValueAtTime( 30,now+1.1);
+  og.gain.setValueAtTime(.38,now);og.gain.exponentialRampToValueAtTime(.001,now+1.25);
+  osc.connect(og);og.connect(audio.destination);osc.start(now);osc.stop(now+1.27);
  }catch(e){}
 }
 function hud(){$('score').textContent=String(score).padStart(4,'0');$('hi').textContent=String(hi).padStart(4,'0');$('level').textContent=level;$('lives').textContent=lives}
 function start(){score=0;level=1;lives=3;bombs=[];particles=[];explosions=[];missPause=0;catcher.x=W/2;spawn=.4;playing=true;paused=false;$('intro').classList.add('hidden');$('over').classList.add('hidden');$('pause').classList.add('hidden');hud();last=performance.now();beep(660,.12);requestAnimationFrame(loop)}
 function bomb(){const lane=Math.random(),x=lane<.34?W*.18:lane<.67?W*.5:W*.82;bombs.push({x:x+(Math.random()-.5)*W*.12,y:35,r:8,vy:(1.45+level*.22+Math.random()*.55),spin:Math.random()*6,dead:false})}
 function burst(x,y){for(let i=0;i<10;i++){const a=Math.random()*Math.PI*2,s=1+Math.random()*3;particles.push({x,y,vx:Math.cos(a)*s,vy:Math.sin(a)*s,t:.45})}}
-function lose(){
- // Uma explosão no solo inicia a sequência; as demais bombas explodem uma a uma.
- const chain=bombs.splice(0);
- explosions.push({x:chain.length?chain[0].x:W/2,y:H-24,t:0,d:.72,delay:0,played:true});
- chain.forEach((b,i)=>explosions.push({x:b.x,y:b.y,t:0,d:.72,delay:(i+1),played:false}));
- missPause=chain.length+1.0;
+function lose(missed){
+ // A bomba que atingiu o chão explode primeiro; as restantes detonam em intervalos de 2 s.
+ const chain=bombs.splice(0).filter(b=>b!==missed);
+ explosions.push({x:missed?missed.x:W/2,y:missed?missed.y:H-24,t:0,d:1.05,delay:0,played:true});
+ chain.forEach((b,i)=>explosions.push({x:b.x,y:b.y,t:0,d:1.05,delay:(i+1)*2,played:false}));
+ missPause=(chain.length+1)*2;
  explosionSound();lives--;hud();
  if(lives<=0){playing=false;$('final').textContent='PONTUAÇÃO: '+String(score).padStart(4,'0');$('over').classList.remove('hidden')}
 }
@@ -72,10 +76,10 @@ function update(dt){
   return;
  }
  spawn-=dt;if(spawn<=0){bomb();if(level>=3&&Math.random()<Math.min(.55,.12+level*.025))bomb();spawn=Math.max(.28,1.05-level*.065)}for(let i=bombs.length-1;i>=0;i--){const b=bombs[i];b.y+=b.vy*dt*60;b.spin+=dt*5;
-const catcherY=H-65,tiers=[catcherY,catcherY-42,catcherY-84];let caught=false;
+const catcherY=H-65,tiers=[catcherY,catcherY-42,catcherY-84].slice(3-lives);let caught=false;
 for(let j=0;j<tiers.length;j++){const y=tiers[j];if(b.y+b.r>=y-5&&b.y-b.r<=y+8&&Math.abs(b.x-catcher.x)<=catcher.w/2+3){caught=true;break}}
 if(caught){burst(b.x,b.y);bombs.splice(i,1);score+=10;beep(720+Math.min(level,8)*45,.055,'square',.045);const next=1+Math.floor(score/150);if(next>level){level=next;beep(980,.18,'triangle',.08)}if(score>hi){hi=score;localStorage.setItem('kaboom-hi',hi)}hud();continue}
-if(b.y>H-18){lose();break}}
+if(b.y>H-18){lose(b);break}}
 for(let i=particles.length-1;i>=0;i--){const p=particles[i];p.x+=p.vx*dt*60;p.y+=p.vy*dt*60;p.t-=dt;if(p.t<=0)particles.splice(i,1)}}
 function drawBomber(){
  const x=W/2,y=24,s=Math.max(1,Math.min(1.35,W/720));
@@ -112,7 +116,7 @@ for(const b of bombs){
  ctx.fillStyle='#171717';ctx.fillRect(-b.r*.58,b.r*.72,b.r*1.16,3);
  ctx.restore()
 }
-const ys=[H-65,H-107,H-149];ys.forEach((y,i)=>{const x=catcher.x,w=catcher.w-(i*9);ctx.fillStyle=['#38c9ed','#f2c94c','#ef704b'][i];ctx.strokeStyle='#423b30';ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(x-w/2,y);ctx.lineTo(x-w/2+8,y+17);ctx.lineTo(x+w/2-8,y+17);ctx.lineTo(x+w/2,y);ctx.stroke();ctx.fillRect(x-w/2,y,w,5);ctx.fillStyle='#fff';ctx.fillRect(x-w/2+8,y+8,w-16,2)});
+const ys=[H-65,H-107,H-149].slice(3-lives);ys.forEach((y,i)=>{const x=catcher.x,w=catcher.w-(i*9);ctx.fillStyle=['#38c9ed','#f2c94c','#ef704b'][i];ctx.strokeStyle='#423b30';ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(x-w/2,y);ctx.lineTo(x-w/2+8,y+17);ctx.lineTo(x+w/2-8,y+17);ctx.lineTo(x+w/2,y);ctx.stroke();ctx.fillRect(x-w/2,y,w,5);ctx.fillStyle='#fff';ctx.fillRect(x-w/2+8,y+8,w-16,2)});
 for(const p of particles){ctx.globalAlpha=Math.max(0,p.t/.45);ctx.fillStyle='#171717';ctx.fillRect(p.x,p.y,3,3)}ctx.globalAlpha=1;
 for(const e of explosions){if(e.delay>0)continue;const q=Math.min(1,e.t/e.d),radius=8+q*42,alpha=1-q;
  ctx.save();ctx.globalAlpha=alpha;
