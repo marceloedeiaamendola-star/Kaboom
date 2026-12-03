@@ -117,6 +117,8 @@ function update(dt){
   missPause=Math.max(0,missPause-dt);
   for(let i=explosions.length-1;i>=0;i--){const e=explosions[i];if(e.delay>0){e.delay=Math.max(0,e.delay-dt);if(e.delay===0&&!e.played){e.played=true;explosionSound()}continue}e.t+=dt;if(e.t>=e.d)explosions.splice(i,1)}
   for(let i=particles.length-1;i>=0;i--){const p=particles[i];p.x+=p.vx*dt*60;p.y+=p.vy*dt*60;p.t-=dt;if(p.t<=0)particles.splice(i,1)}
+  // Barreira final: ao terminar o intervalo, elimina qualquer resíduo visual e bomba antiga.
+  if(missPause===0){bombs.length=0;explosions.length=0;particles.length=0;spawn=2;}
   return;
  }
  spawn-=dt;if(spawn<=0){bomb();if(level>=3&&Math.random()<Math.min(.55,.12+level*.025))bomb();spawn=Math.max(.28,1.05-level*.065)}for(let i=bombs.length-1;i>=0;i--){const b=bombs[i];b.y+=b.vy*dt*60;b.spin+=dt*5;
