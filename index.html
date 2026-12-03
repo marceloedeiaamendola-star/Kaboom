@@ -27,21 +27,36 @@
 <script>
 (()=>{'use strict';
 const canvas=document.getElementById('game'),ctx=canvas.getContext('2d'),$=id=>document.getElementById(id);
-let W=960,H=540,dpr=1,score=0,hi=+(localStorage.getItem('kaboom-hi')||0),level=1,lives=3,playing=false,paused=false,last=0,spawn=0,bombs=[],particles=[],catcher={x:480,w:104},pointer=null,audio=null;
+let W=960,H=540,dpr=1,score=0,hi=+(localStorage.getItem('kaboom-hi')||0),level=1,lives=3,playing=false,paused=false,last=0,spawn=0,bombs=[],particles=[],explosions=[],missPause=0,catcher={x:480,w:104},pointer=null,audio=null;
 $('hi').textContent=String(hi).padStart(4,'0');
 function resize(){const r=canvas.getBoundingClientRect();dpr=Math.min(devicePixelRatio||1,2);W=Math.max(1,r.width);H=Math.max(1,r.height);canvas.width=Math.round(W*dpr);canvas.height=Math.round(H*dpr);ctx.setTransform(dpr,0,0,dpr,0,0);catcher.x=Math.min(W-catcher.w/2,Math.max(catcher.w/2,catcher.x||W/2));draw()}
 new ResizeObserver(resize).observe(canvas);
 function beep(f=440,d=.07,type='square',v=.06){try{if(!audio){const A=window.AudioContext||window.webkitAudioContext;if(!A)return;audio=new A()}if(audio.state==='suspended')audio.resume();const o=audio.createOscillator(),g=audio.createGain();o.type=type;o.frequency.value=f;g.gain.setValueAtTime(v,audio.currentTime);g.gain.exponentialRampToValueAtTime(.001,audio.currentTime+d);o.connect(g);g.connect(audio.destination);o.start();o.stop(audio.currentTime+d)}catch(e){}}
 function hud(){$('score').textContent=String(score).padStart(4,'0');$('hi').textContent=String(hi).padStart(4,'0');$('level').textContent=level;$('lives').textContent=lives}
-function start(){score=0;level=1;lives=3;bombs=[];particles=[];catcher.x=W/2;spawn=.4;playing=true;paused=false;$('intro').classList.add('hidden');$('over').classList.add('hidden');$('pause').classList.add('hidden');hud();last=performance.now();beep(660,.12);requestAnimationFrame(loop)}
+function start(){score=0;level=1;lives=3;bombs=[];particles=[];explosions=[];missPause=0;catcher.x=W/2;spawn=.4;playing=true;paused=false;$('intro').classList.add('hidden');$('over').classList.add('hidden');$('pause').classList.add('hidden');hud();last=performance.now();beep(660,.12);requestAnimationFrame(loop)}
 function bomb(){const lane=Math.random(),x=lane<.34?W*.18:lane<.67?W*.5:W*.82;bombs.push({x:x+(Math.random()-.5)*W*.12,y:35,r:8,vy:(1.45+level*.22+Math.random()*.55),spin:Math.random()*6,dead:false})}
 function burst(x,y){for(let i=0;i<10;i++){const a=Math.random()*Math.PI*2,s=1+Math.random()*3;particles.push({x,y,vx:Math.cos(a)*s,vy:Math.sin(a)*s,t:.45})}}
-function lose(){lives--;beep(100,.28,'sawtooth',.12);hud();if(lives<=0){playing=false;$('final').textContent='PONTUAÇÃO: '+String(score).padStart(4,'0');$('over').classList.remove('hidden')}}
-function update(dt){spawn-=dt;if(spawn<=0){bomb();if(level>=3&&Math.random()<Math.min(.55,.12+level*.025))bomb();spawn=Math.max(.28,1.05-level*.065)}for(let i=bombs.length-1;i>=0;i--){const b=bombs[i];b.y+=b.vy*dt*60;b.spin+=dt*5;
+function lose(){
+ // No Kaboom original, uma bomba perdida detona todas as bombas ainda na tela.
+ const chain=bombs.splice(0);
+ chain.forEach((b,i)=>explosions.push({x:b.x,y:b.y,t:0,d:.62,delay:i*.045}));
+ explosions.push({x:chain.length?chain[chain.length-1].x:W/2,y:H-24,t:0,d:.72,delay:0});
+ missPause=.9;
+ lives--;beep(95,.34,'sawtooth',.13);hud();
+ if(lives<=0){playing=false;$('final').textContent='PONTUAÇÃO: '+String(score).padStart(4,'0');$('over').classList.remove('hidden')}
+}
+function update(dt){
+ if(missPause>0){
+  missPause=Math.max(0,missPause-dt);
+  for(let i=explosions.length-1;i>=0;i--){const e=explosions[i];if(e.delay>0){e.delay=Math.max(0,e.delay-dt);continue}e.t+=dt;if(e.t>=e.d)explosions.splice(i,1)}
+  for(let i=particles.length-1;i>=0;i--){const p=particles[i];p.x+=p.vx*dt*60;p.y+=p.vy*dt*60;p.t-=dt;if(p.t<=0)particles.splice(i,1)}
+  return;
+ }
+ spawn-=dt;if(spawn<=0){bomb();if(level>=3&&Math.random()<Math.min(.55,.12+level*.025))bomb();spawn=Math.max(.28,1.05-level*.065)}for(let i=bombs.length-1;i>=0;i--){const b=bombs[i];b.y+=b.vy*dt*60;b.spin+=dt*5;
 const catcherY=H-65,tiers=[catcherY,catcherY-42,catcherY-84];let caught=false;
 for(let j=0;j<tiers.length;j++){const y=tiers[j];if(b.y+b.r>=y-5&&b.y-b.r<=y+8&&Math.abs(b.x-catcher.x)<=catcher.w/2+3){caught=true;break}}
 if(caught){burst(b.x,b.y);bombs.splice(i,1);score+=10;beep(720+Math.min(level,8)*45,.055,'square',.045);const next=1+Math.floor(score/150);if(next>level){level=next;beep(980,.18,'triangle',.08)}if(score>hi){hi=score;localStorage.setItem('kaboom-hi',hi)}hud();continue}
-if(b.y>H-18){bombs.splice(i,1);lose()}}
+if(b.y>H-18){lose();break}}
 for(let i=particles.length-1;i>=0;i--){const p=particles[i];p.x+=p.vx*dt*60;p.y+=p.vy*dt*60;p.t-=dt;if(p.t<=0)particles.splice(i,1)}}
 function drawBomber(){
  const x=W/2,y=24,s=Math.max(1,Math.min(1.35,W/720));
@@ -79,7 +94,16 @@ for(const b of bombs){
  ctx.restore()
 }
 const ys=[H-65,H-107,H-149];ys.forEach((y,i)=>{const x=catcher.x,w=catcher.w-(i*9);ctx.fillStyle=['#38c9ed','#f2c94c','#ef704b'][i];ctx.strokeStyle='#423b30';ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(x-w/2,y);ctx.lineTo(x-w/2+8,y+17);ctx.lineTo(x+w/2-8,y+17);ctx.lineTo(x+w/2,y);ctx.stroke();ctx.fillRect(x-w/2,y,w,5);ctx.fillStyle='#fff';ctx.fillRect(x-w/2+8,y+8,w-16,2)});
-for(const p of particles){ctx.globalAlpha=Math.max(0,p.t/.45);ctx.fillStyle='#171717';ctx.fillRect(p.x,p.y,3,3)}ctx.globalAlpha=1}
+for(const p of particles){ctx.globalAlpha=Math.max(0,p.t/.45);ctx.fillStyle='#171717';ctx.fillRect(p.x,p.y,3,3)}ctx.globalAlpha=1;
+for(const e of explosions){if(e.delay>0)continue;const q=Math.min(1,e.t/e.d),radius=8+q*42,alpha=1-q;
+ ctx.save();ctx.globalAlpha=alpha;
+ // Explosão em blocos, no espírito dos efeitos gráficos do Atari
+ ctx.fillStyle='#b8322c';ctx.beginPath();ctx.arc(e.x,e.y,radius,0,Math.PI*2);ctx.fill();
+ ctx.fillStyle='#ef704b';ctx.beginPath();ctx.arc(e.x,e.y,radius*.68,0,Math.PI*2);ctx.fill();
+ ctx.fillStyle='#f2c94c';ctx.beginPath();ctx.arc(e.x,e.y,radius*.34,0,Math.PI*2);ctx.fill();
+ ctx.fillStyle='#171717';for(let k=0;k<8;k++){const a=k*Math.PI/4,rr=radius*1.12;ctx.fillRect(e.x+Math.cos(a)*rr-2,e.y+Math.sin(a)*rr-2,4,4)}
+ ctx.restore();
+ }}
 function loop(t){if(!playing||paused)return;const dt=Math.min((t-last)/1000,.04);last=t;update(dt);draw();requestAnimationFrame(loop)}
 function move(e){const r=canvas.getBoundingClientRect();catcher.x=Math.max(catcher.w/2,Math.min(W-catcher.w/2,e.clientX-r.left))}
 canvas.addEventListener('pointerdown',e=>{e.preventDefault();pointer=e.pointerId;canvas.setPointerCapture(pointer);move(e)});canvas.addEventListener('pointermove',e=>{if(pointer===e.pointerId){e.preventDefault();move(e)}});function end(e){if(pointer===e.pointerId)pointer=null}canvas.addEventListener('pointerup',end);canvas.addEventListener('pointercancel',end);
