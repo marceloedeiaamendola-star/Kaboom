@@ -6,8 +6,8 @@
 <meta name="theme-color" content="#f3f0df">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
-<link rel="apple-touch-icon" href="apple-touch-icon.svg">
-<link rel="icon" type="image/svg+xml" href="apple-touch-icon.svg">
+<link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png">
+<link rel="icon" type="image/png" sizes="180x180" href="apple-touch-icon.png">
 <title>KABOOM! — Atari Arcade</title>
 <style>
 :root{color-scheme:light}*{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#f3f0df;color:#171717;font-family:ui-monospace,SFMono-Regular,Menlo,monospace;touch-action:none}body{display:grid;place-items:center}.cabinet{width:100vw;height:100dvh;display:flex;flex-direction:column;padding:clamp(5px,1.5vw,14px);gap:6px;max-width:1400px}.top{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:26px;color:#4a4030;font-size:clamp(10px,1.7vw,15px);letter-spacing:.12em}.logo{font-weight:1000;font-size:clamp(18px,3vw,30px);color:#ffdf48;text-shadow:3px 3px #b52a25,0 0 14px #ffb52c;letter-spacing:.12em}.hud{display:flex;gap:clamp(12px,3vw,36px);align-items:center;justify-content:flex-end;flex:1}.hud span{color:#171717;font-weight:900}.arena{position:relative;flex:1;min-height:0;border:3px solid #a65d2e;background:#f5f1df;box-shadow:inset 0 0 0 3px #d6c9a6,0 0 16px #7d6c4433;overflow:hidden}canvas{display:block;width:100%;height:100%;touch-action:none}.overlay{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;background:#f5f1dfed;padding:16px}.overlay h1{font-size:clamp(32px,8vw,76px);margin:0;color:#b8322c;text-shadow:3px 3px #e1bd45;letter-spacing:.12em}.overlay p{font-size:clamp(10px,1.8vw,15px);line-height:1.6;color:#3d382f;max-width:650px}.brandmark{font-weight:1000;font-size:clamp(16px,3.3vw,27px);letter-spacing:.18em;color:#171717;margin-bottom:5px}.brandmark span{font-size:.62em;color:#b8322c;letter-spacing:.2em}.pixqr{display:block;width:min(34vh, min(52vw, 220px));height:auto;max-height:40%;object-fit:contain;background:#fff;padding:3px;border:2px solid #171717;flex:0 1 auto;min-height:0}.overlay#donation{gap:clamp(4px,1.1vh,10px);padding:clamp(6px,1.5vh,14px);overflow-y:auto;justify-content:center}.overlay#donation h1{font-size:clamp(20px,5vh,42px);flex:0 0 auto}.overlay#donation p{font-size:clamp(9px,1.6vh,13px);line-height:1.25;margin:0;flex:0 0 auto}.overlay#donation button{flex:0 0 auto;padding:8px 18px;font-size:clamp(10px,1.6vh,14px)}.overlay .donate{margin-top:8px;background:#f5f1df;color:#a92c28;border:2px solid #a92c28;box-shadow:none;padding:8px 20px;font-size:clamp(11px,1.6vw,14px)}.overlay button{font:inherit;font-weight:900;letter-spacing:.14em;padding:12px 28px;background:#a92c28;color:#fff;border:3px solid #ffdc55;box-shadow:4px 4px #54201f;font-size:clamp(13px,2vw,18px)}.hidden{display:none!important}.bottom{display:flex;justify-content:space-between;color:#b99575;font-size:clamp(8px,1.3vw,11px);letter-spacing:.08em}.hint{color:#9a2b25}@media(orientation:portrait){.cabinet:after{content:"GIRE O IPHONE PARA JOGAR";position:fixed;inset:0;z-index:10;display:grid;place-items:center;text-align:center;background:#f5f1df;color:#171717;font-weight:900;font-size:clamp(20px,7vw,34px);letter-spacing:.12em;padding:30px}.arena{visibility:hidden}}@media(max-height:390px){.cabinet{gap:3px;padding:4px}.top{min-height:20px}.logo{font-size:18px}.arena{border-width:2px}}
@@ -32,6 +32,23 @@ $('hi').textContent=String(hi).padStart(4,'0');
 function resize(){const r=canvas.getBoundingClientRect();dpr=Math.min(devicePixelRatio||1,2);W=Math.max(1,r.width);H=Math.max(1,r.height);canvas.width=Math.round(W*dpr);canvas.height=Math.round(H*dpr);ctx.setTransform(dpr,0,0,dpr,0,0);catcher.x=Math.min(W-catcher.w/2,Math.max(catcher.w/2,catcher.x||W/2));draw()}
 new ResizeObserver(resize).observe(canvas);
 function beep(f=440,d=.07,type='square',v=.06){try{if(!audio){const A=window.AudioContext||window.webkitAudioContext;if(!A)return;audio=new A()}if(audio.state==='suspended')audio.resume();const o=audio.createOscillator(),g=audio.createGain();o.type=type;o.frequency.value=f;g.gain.setValueAtTime(v,audio.currentTime);g.gain.exponentialRampToValueAtTime(.001,audio.currentTime+d);o.connect(g);g.connect(audio.destination);o.start();o.stop(audio.currentTime+d)}catch(e){}}
+function extraTraySound(){
+ try{
+  if(!audio){const A=window.AudioContext||window.webkitAudioContext;if(!A)return;audio=new A()}
+  if(audio.state==='suspended')audio.resume();
+  const now=audio.currentTime;
+  // Pequena fanfarra ascendente de bônus, com timbre 8-bit.
+  [523.25,659.25,783.99,1046.5].forEach((frequency,i)=>{
+   const start=now+i*.105,osc=audio.createOscillator(),gain=audio.createGain();
+   osc.type='triangle';osc.frequency.setValueAtTime(frequency,start);
+   gain.gain.setValueAtTime(.001,start);
+   gain.gain.exponentialRampToValueAtTime(.085,start+.012);
+   gain.gain.exponentialRampToValueAtTime(.001,start+.19);
+   osc.connect(gain);gain.connect(audio.destination);
+   osc.start(start);osc.stop(start+.195);
+  });
+ }catch(e){}
+}
 function catchSound(){
  try{
   if(!audio){const A=window.AudioContext||window.webkitAudioContext;if(!A)return;audio=new A()}
@@ -99,7 +116,7 @@ function update(dt){
  spawn-=dt;if(spawn<=0){bomb();if(level>=3&&Math.random()<Math.min(.55,.12+level*.025))bomb();spawn=Math.max(.28,1.05-level*.065)}for(let i=bombs.length-1;i>=0;i--){const b=bombs[i];b.y+=b.vy*dt*60;b.spin+=dt*5;
 const catcherY=H-65,tiers=[catcherY,catcherY-42,catcherY-84].slice(3-lives);let caught=false;
 for(let j=0;j<tiers.length;j++){const y=tiers[j];if(b.y+b.r>=y-5&&b.y-b.r<=y+8&&Math.abs(b.x-catcher.x)<=catcher.w/2+3){caught=true;break}}
-if(caught){burst(b.x,b.y);bombs.splice(i,1);const previousScore=score;score+=10;catchSound();if(Math.floor(score/1000)>Math.floor(previousScore/1000)&&lives<3){lives++;beep(520,.16,'triangle',.07)}const next=1+Math.floor(score/150);if(next>level){level=next;beep(980,.18,'triangle',.08)}if(score>hi){hi=score;localStorage.setItem('kaboom-hi',hi)}hud();continue}
+if(caught){burst(b.x,b.y);bombs.splice(i,1);const previousScore=score;score+=10;catchSound();if(Math.floor(score/1000)>Math.floor(previousScore/1000)&&lives<3){lives++;extraTraySound()}const next=1+Math.floor(score/150);if(next>level){level=next;beep(980,.18,'triangle',.08)}if(score>hi){hi=score;localStorage.setItem('kaboom-hi',hi)}hud();continue}
 if(b.y>H-18){lose(b);break}}
 for(let i=particles.length-1;i>=0;i--){const p=particles[i];p.x+=p.vx*dt*60;p.y+=p.vy*dt*60;p.t-=dt;if(p.t<=0)particles.splice(i,1)}}
 function drawBomber(){
