@@ -7,9 +7,10 @@
   "theme_color": "#f3f0df",
   "icons": [
     {
-      "src": "apple-touch-icon.png",
+      "src": "./kaboom-home-icon.png?v=12",
       "sizes": "180x180",
       "type": "image/png"
     }
-  ]
+  ],
+  "scope": "./"
 }
