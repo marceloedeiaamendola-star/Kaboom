@@ -84,8 +84,8 @@ function lose(missed){
  // A bomba que atingiu o chão explode primeiro; as restantes detonam em intervalos de 2 s.
  const chain=bombs.splice(0).filter(b=>b!==missed);
  explosions.push({x:missed?missed.x:W/2,y:missed?missed.y:H-24,t:0,d:1.05,delay:0,played:true});
- chain.forEach((b,i)=>explosions.push({x:b.x,y:b.y,t:0,d:1.05,delay:(i+1)*2,played:false}));
- missPause=(chain.length+1)*2;
+ chain.forEach((b,i)=>explosions.push({x:b.x,y:b.y,t:0,d:1.05,delay:(i+1)*.75,played:false}));
+ missPause=(chain.length+1)*.75;
  explosionSound();lives--;hud();
  if(lives<=0){playing=false;$('final').textContent='PONTUAÇÃO: '+String(score).padStart(4,'0');$('over').classList.remove('hidden')}
 }
