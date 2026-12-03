@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="theme-color" content="#05040b">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<title>KABOOM! — Atari Arcade</title>
+<style>
+:root{color-scheme:dark}*{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#05040b;color:#fff;font-family:ui-monospace,SFMono-Regular,Menlo,monospace;touch-action:none}body{display:grid;place-items:center}.cabinet{width:100vw;height:100dvh;display:flex;flex-direction:column;padding:clamp(5px,1.5vw,14px);gap:6px;max-width:1400px}.top{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:26px;color:#f5dc8a;font-size:clamp(10px,1.7vw,15px);letter-spacing:.12em}.logo{font-weight:1000;font-size:clamp(18px,3vw,30px);color:#ffdf48;text-shadow:3px 3px #b52a25,0 0 14px #ffb52c;letter-spacing:.12em}.hud{display:flex;gap:clamp(12px,3vw,36px);align-items:center;justify-content:flex-end;flex:1}.hud span{color:#fff}.arena{position:relative;flex:1;min-height:0;border:3px solid #a65d2e;background:#080817;box-shadow:inset 0 0 0 3px #351b31,0 0 20px #ef7b2733;overflow:hidden}canvas{display:block;width:100%;height:100%;touch-action:none}.overlay{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;background:#05040bea;padding:16px}.overlay h1{font-size:clamp(32px,8vw,76px);margin:0;color:#ffdf48;text-shadow:4px 4px #b52a25,0 0 22px #ff8b26;letter-spacing:.12em}.overlay p{font-size:clamp(10px,1.8vw,15px);line-height:1.6;color:#f2d8a0;max-width:650px}.overlay button{font:inherit;font-weight:900;letter-spacing:.14em;padding:12px 28px;background:#a92c28;color:#fff;border:3px solid #ffdc55;box-shadow:4px 4px #54201f;font-size:clamp(13px,2vw,18px)}.hidden{display:none!important}.bottom{display:flex;justify-content:space-between;color:#b99575;font-size:clamp(8px,1.3vw,11px);letter-spacing:.08em}.hint{color:#ffdf48}@media(orientation:portrait){.cabinet:after{content:"GIRE O IPHONE PARA JOGAR";position:fixed;inset:0;z-index:10;display:grid;place-items:center;text-align:center;background:#080817;color:#ffdf48;font-weight:900;font-size:clamp(20px,7vw,34px);letter-spacing:.12em;padding:30px}.arena{visibility:hidden}}@media(max-height:390px){.cabinet{gap:3px;padding:4px}.top{min-height:20px}.logo{font-size:18px}.arena{border-width:2px}}
+</style>
+</head>
+<body>
+<main class="cabinet">
+<header class="top"><div class="logo">KABOOM!</div><div class="hud"><div>SCORE <span id="score">0000</span></div><div>HI <span id="hi">0000</span></div><div>LEVEL <span id="level">1</span></div><div>VIDAS <span id="lives">3</span></div></div></header>
+<section class="arena"><canvas id="game"></canvas>
+<div class="overlay" id="intro"><h1>KABOOM!</h1><p>O MAD BOMBER ESTÁ DE VOLTA!<br>Deslize o dedo pela tela para mover os três capturadores.<br>Capture as bombas antes que atinjam o chão!</p><button id="start">START GAME</button><p>CONTROLE: ARRASTE O DEDO PARA OS LADOS</p></div>
+<div class="overlay hidden" id="over"><h1>GAME OVER</h1><p id="final"></p><button id="again">JOGAR NOVAMENTE</button></div>
+<div class="overlay hidden" id="pause"><h1>PAUSADO</h1><button id="resume">CONTINUAR</button></div>
+</section>
+<footer class="bottom"><span>ACTIVISION-STYLE ARCADE</span><span class="hint">← DESLIZE →</span><span>MR@ SYSTEMS</span></footer>
+</main>
+<script>
+(()=>{'use strict';
+const canvas=document.getElementById('game'),ctx=canvas.getContext('2d'),$=id=>document.getElementById(id);
+let W=960,H=540,dpr=1,score=0,hi=+(localStorage.getItem('kaboom-hi')||0),level=1,lives=3,playing=false,paused=false,last=0,spawn=0,bombs=[],particles=[],catcher={x:480,w:104},pointer=null,audio=null;
+$('hi').textContent=String(hi).padStart(4,'0');
+function resize(){const r=canvas.getBoundingClientRect();dpr=Math.min(devicePixelRatio||1,2);W=Math.max(1,r.width);H=Math.max(1,r.height);canvas.width=Math.round(W*dpr);canvas.height=Math.round(H*dpr);ctx.setTransform(dpr,0,0,dpr,0,0);catcher.x=Math.min(W-catcher.w/2,Math.max(catcher.w/2,catcher.x||W/2));draw()}
+new ResizeObserver(resize).observe(canvas);
+function beep(f=440,d=.07,type='square',v=.06){try{if(!audio){const A=window.AudioContext||window.webkitAudioContext;if(!A)return;audio=new A()}if(audio.state==='suspended')audio.resume();const o=audio.createOscillator(),g=audio.createGain();o.type=type;o.frequency.value=f;g.gain.setValueAtTime(v,audio.currentTime);g.gain.exponentialRampToValueAtTime(.001,audio.currentTime+d);o.connect(g);g.connect(audio.destination);o.start();o.stop(audio.currentTime+d)}catch(e){}}
+function hud(){$('score').textContent=String(score).padStart(4,'0');$('hi').textContent=String(hi).padStart(4,'0');$('level').textContent=level;$('lives').textContent=lives}
+function start(){score=0;level=1;lives=3;bombs=[];particles=[];catcher.x=W/2;spawn=.4;playing=true;paused=false;$('intro').classList.add('hidden');$('over').classList.add('hidden');$('pause').classList.add('hidden');hud();last=performance.now();beep(660,.12);requestAnimationFrame(loop)}
+function bomb(){const lane=Math.random(),x=lane<.34?W*.18:lane<.67?W*.5:W*.82;bombs.push({x:x+(Math.random()-.5)*W*.12,y:35,r:8,vy:(1.45+level*.22+Math.random()*.55),spin:Math.random()*6,dead:false})}
+function burst(x,y){for(let i=0;i<10;i++){const a=Math.random()*Math.PI*2,s=1+Math.random()*3;particles.push({x,y,vx:Math.cos(a)*s,vy:Math.sin(a)*s,t:.45})}}
+function lose(){lives--;beep(100,.28,'sawtooth',.12);hud();if(lives<=0){playing=false;$('final').textContent='PONTUAÇÃO: '+String(score).padStart(4,'0');$('over').classList.remove('hidden')}}
+function update(dt){spawn-=dt;if(spawn<=0){bomb();if(level>=3&&Math.random()<Math.min(.55,.12+level*.025))bomb();spawn=Math.max(.28,1.05-level*.065)}for(let i=bombs.length-1;i>=0;i--){const b=bombs[i];b.y+=b.vy*dt*60;b.spin+=dt*5;
+const catcherY=H-65,tiers=[catcherY,catcherY-42,catcherY-84];let caught=false;
+for(let j=0;j<tiers.length;j++){const y=tiers[j];if(b.y+b.r>=y-5&&b.y-b.r<=y+8&&Math.abs(b.x-catcher.x)<=catcher.w/2+3){caught=true;break}}
+if(caught){burst(b.x,b.y);bombs.splice(i,1);score+=10;beep(720+Math.min(level,8)*45,.055,'square',.045);const next=1+Math.floor(score/150);if(next>level){level=next;beep(980,.18,'triangle',.08)}if(score>hi){hi=score;localStorage.setItem('kaboom-hi',hi)}hud();continue}
+if(b.y>H-18){bombs.splice(i,1);lose()}}
+for(let i=particles.length-1;i>=0;i--){const p=particles[i];p.x+=p.vx*dt*60;p.y+=p.vy*dt*60;p.t-=dt;if(p.t<=0)particles.splice(i,1)}}
+function drawBomber(){const x=W/2,y=22;ctx.fillStyle='#f6cf45';ctx.fillRect(x-25,y,50,9);ctx.fillRect(x-17,y-8,34,8);ctx.fillStyle='#e34c36';ctx.fillRect(x-22,y+9,44,6);ctx.fillStyle='#fff';ctx.fillRect(x-13,y-4,5,4);ctx.fillRect(x+8,y-4,5,4);ctx.fillStyle='#f6cf45';ctx.fillRect(x-32,y+14,12,7);ctx.fillRect(x+20,y+14,12,7)}
+function draw(){ctx.clearRect(0,0,W,H);ctx.fillStyle='#09091a';ctx.fillRect(0,0,W,H);
+ctx.fillStyle='#242044';for(let i=0;i<55;i++){const x=(i*137.3)%W,y=(i*71.9)%H;ctx.fillRect(x,y,2,2)}
+drawBomber();
+ctx.strokeStyle='#382a50';ctx.lineWidth=2;ctx.setLineDash([5,10]);ctx.beginPath();ctx.moveTo(0,H-15);ctx.lineTo(W,H-15);ctx.stroke();ctx.setLineDash([]);
+for(const b of bombs){ctx.save();ctx.translate(b.x,b.y);ctx.rotate(b.spin);ctx.fillStyle='#ffdf48';ctx.strokeStyle='#ff8c2a';ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(0,-b.r-4);ctx.lineTo(b.r+2,0);ctx.lineTo(0,b.r+4);ctx.lineTo(-b.r-2,0);ctx.closePath();ctx.fill();ctx.stroke();ctx.fillStyle='#fff';ctx.fillRect(-2,-2,4,4);ctx.restore()}
+const ys=[H-65,H-107,H-149];ys.forEach((y,i)=>{const x=catcher.x,w=catcher.w-(i*9);ctx.fillStyle=['#38c9ed','#f2c94c','#ef704b'][i];ctx.strokeStyle='#fff';ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(x-w/2,y);ctx.lineTo(x-w/2+8,y+17);ctx.lineTo(x+w/2-8,y+17);ctx.lineTo(x+w/2,y);ctx.stroke();ctx.fillRect(x-w/2,y,w,5);ctx.fillStyle='#fff';ctx.fillRect(x-w/2+8,y+8,w-16,2)});
+for(const p of particles){ctx.globalAlpha=Math.max(0,p.t/.45);ctx.fillStyle='#ffdf48';ctx.fillRect(p.x,p.y,3,3)}ctx.globalAlpha=1}
+function loop(t){if(!playing||paused)return;const dt=Math.min((t-last)/1000,.04);last=t;update(dt);draw();requestAnimationFrame(loop)}
+function move(e){const r=canvas.getBoundingClientRect();catcher.x=Math.max(catcher.w/2,Math.min(W-catcher.w/2,e.clientX-r.left))}
+canvas.addEventListener('pointerdown',e=>{e.preventDefault();pointer=e.pointerId;canvas.setPointerCapture(pointer);move(e)});canvas.addEventListener('pointermove',e=>{if(pointer===e.pointerId){e.preventDefault();move(e)}});function end(e){if(pointer===e.pointerId)pointer=null}canvas.addEventListener('pointerup',end);canvas.addEventListener('pointercancel',end);
+$('start').onclick=start;$('again').onclick=start;$('resume').onclick=()=>{paused=false;$('pause').classList.add('hidden');last=performance.now();requestAnimationFrame(loop)};
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&playing){paused=!paused;$('pause').classList.toggle('hidden',!paused);if(!paused){last=performance.now();requestAnimationFrame(loop)}}if(e.key==='ArrowLeft')catcher.x=Math.max(catcher.w/2,catcher.x-35);if(e.key==='ArrowRight')catcher.x=Math.min(W-catcher.w/2,catcher.x+35)});
+resize();draw();
+})();
+</script>
+</body></html>
