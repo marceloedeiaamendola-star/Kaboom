@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="180" height="180" viewBox="0 0 180 180">
+<rect width="180" height="180" rx="28" fill="#050505"/>
+<path d="M18 18H162L150 34H30Z" fill="#e52620"/><path d="M25 36H155L146 48H34Z" fill="#f07818"/><path d="M32 50H148L140 61H40Z" fill="#f4d12b"/>
+<text x="90" y="82" fill="#fff4d1" font-family="monospace" font-size="29" font-weight="900" text-anchor="middle" letter-spacing="-2">KABOOM!</text>
+<path d="M20 89H65M115 89H160" stroke="#e52620" stroke-width="5"/>
+<path d="M89 103q-8 -10 1 -16q9 7 1 16" fill="#f4d12b"/>
+<circle cx="90" cy="116" r="12" fill="#111" stroke="#fff4d1" stroke-width="3"/>
+<path d="M90 103q-1 -9 7 -13" fill="none" stroke="#fff4d1" stroke-width="2"/>
+<path d="M83 99l-2 -4m10 2 3 -5" stroke="#f07818" stroke-width="3"/>
+<path d="M43 145h94" stroke="#4d9a43" stroke-width="7"/>
+<text x="90" y="135" fill="#f4d12b" font-family="monospace" font-size="8" text-anchor="middle">ATARI ARCADE</text>
+<text x="90" y="163" fill="#fff4d1" font-family="Arial,sans-serif" font-size="19" font-weight="900" font-style="italic" text-anchor="middle">MR@</text>
+<text x="90" y="174" fill="#fff4d1" font-family="Arial,sans-serif" font-size="7" font-weight="700" letter-spacing="2" text-anchor="middle">SYSTEMS</text>
+</svg>
