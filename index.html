@@ -106,7 +106,7 @@ function lose(missed){
  chain.forEach((b,i)=>explosions.push({x:b.x,y:b.y,t:0,d:1.05,delay:(i+1)*.3,played:false}));
  missPause=(chain.length+1)*.3;
  explosionSound();lives--;hud();
- if(lives<=0){playing=false;$('final').textContent='PONTUAÇÃO: '+String(score).padStart(4,'0');$('over').classList.remove('hidden')}
+ if(lives<=0){playing=false;hi=0;localStorage.removeItem('kaboom-hi');hud();$('final').textContent='PONTUAÇÃO: '+String(score).padStart(4,'0');$('over').classList.remove('hidden')}
 }
 function update(dt){
  if(missPause>0){
