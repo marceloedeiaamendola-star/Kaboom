@@ -53,7 +53,7 @@ async function submitGlobalRecord(){
  }catch(error){window.alert('Não foi possível salvar o recorde global. Verifique sua conexão e tente novamente.');}
 }
 
-let W=960,H=540,dpr=1,score=0,hi=0,level=1,lives=3,playing=false,paused=false,last=0,spawn=0,bombs=[],particles=[],explosions=[],missPause=0,waveClearing=false,clearWait=-1,gameOverPending=false,catcher={x:480,w:104},pointer=null,audio=null;
+let W=960,H=540,dpr=1,score=0,hi=0,level=1,lives=3,playing=false,paused=false,last=0,spawn=0,bombs=[],particles=[],explosions=[],missPause=0,waveClearing=false,clearWait=-1,gameOverPending=false,catcher={x:480,w:114.4},pointer=null,audio=null;
 $('hi').textContent=String(hi).padStart(4,'0');
 function resize(){const r=canvas.getBoundingClientRect();dpr=Math.min(devicePixelRatio||1,2);W=Math.max(1,r.width);H=Math.max(1,r.height);canvas.width=Math.round(W*dpr);canvas.height=Math.round(H*dpr);ctx.setTransform(dpr,0,0,dpr,0,0);catcher.x=Math.min(W-catcher.w/2,Math.max(catcher.w/2,catcher.x||W/2));draw()}
 new ResizeObserver(resize).observe(canvas);
@@ -175,7 +175,7 @@ function update(dt){
  if(spawn<=0){bomb();if(level>=3&&Math.random()<Math.min(.55,.12+level*.025))bomb();spawn=Math.max(.28,1.05-level*.065)}
  for(let i=bombs.length-1;i>=0;i--){
   const b=bombs[i];b.y+=b.vy*dt*60;b.spin+=dt*5;
-  const catcherY=H-65,tiers=[catcherY,catcherY-42,catcherY-84].slice(3-lives);let caught=false;
+  const catcherY=H-65,tiers=[catcherY,catcherY-46.2,catcherY-92.4].slice(0,lives);let caught=false;
   for(let j=0;j<tiers.length;j++){const y=tiers[j];if(b.y+b.r>=y-5&&b.y-b.r<=y+8&&Math.abs(b.x-catcher.x)<=catcher.w/2+3){caught=true;break}}
   if(caught){
    burst(b.x,b.y);bombs.splice(i,1);const previousScore=score;score+=10;catchSound();
@@ -222,7 +222,7 @@ for(const b of bombs){
  ctx.fillStyle='#171717';ctx.fillRect(-b.r*.58,b.r*.72,b.r*1.16,3);
  ctx.restore()
 }
-const ys=[H-65,H-107,H-149].slice(3-lives);ys.forEach((y,i)=>{const x=catcher.x,w=catcher.w-(i*9);ctx.fillStyle=['#38c9ed','#f2c94c','#ef704b'][i];ctx.strokeStyle='#423b30';ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(x-w/2,y);ctx.lineTo(x-w/2+8,y+17);ctx.lineTo(x+w/2-8,y+17);ctx.lineTo(x+w/2,y);ctx.stroke();ctx.fillRect(x-w/2,y,w,5);ctx.fillStyle='#fff';ctx.fillRect(x-w/2+8,y+8,w-16,2)});
+const ys=[H-65,H-111.2,H-157.4].slice(0,lives);ys.forEach((y,i)=>{const x=catcher.x,w=catcher.w-(i*9.9),h=18.7,inset=8.8;ctx.fillStyle=['#38c9ed','#f2c94c','#ef704b'][i];ctx.beginPath();ctx.moveTo(x-w/2,y);ctx.lineTo(x-w/2+inset,y+h);ctx.lineTo(x+w/2-inset,y+h);ctx.lineTo(x+w/2,y);ctx.closePath();ctx.fill()});
 for(const p of particles){ctx.globalAlpha=Math.max(0,p.t/.45);ctx.fillStyle='#171717';ctx.fillRect(p.x,p.y,3,3)}ctx.globalAlpha=1;
 for(const e of explosions){if(e.delay>0)continue;const q=Math.min(1,e.t/e.d),radius=8+q*42,alpha=1-q;
  ctx.save();ctx.globalAlpha=alpha;
