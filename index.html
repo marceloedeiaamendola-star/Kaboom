@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="theme-color" content="#000000">
-<meta name="app-version" content="kaboom-countdown-v19">
+<meta name="app-version" content="kaboom-bomber-movement-v20">
 <link rel="apple-touch-icon" sizes="180x180" href="kaboom-home-icon.png">
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -53,9 +53,9 @@ async function submitGlobalRecord(){
  }catch(error){window.alert('Não foi possível salvar o recorde global. Verifique sua conexão e tente novamente.');}
 }
 
-let W=960,H=540,dpr=1,score=0,hi=0,level=1,lives=3,playing=false,paused=false,last=0,spawn=0,bombs=[],particles=[],explosions=[],missPause=0,waveClearing=false,clearWait=-1,gameOverPending=false,catcher={x:480,w:114.4},pointer=null,audio=null;
+let W=960,H=540,dpr=1,score=0,hi=0,level=1,lives=3,playing=false,paused=false,last=0,spawn=0,bombs=[],particles=[],explosions=[],missPause=0,waveClearing=false,clearWait=-1,gameOverPending=false,catcher={x:480,w:114.4},bomberX=480,bomberTargetX=480,pointer=null,audio=null;
 $('hi').textContent=String(hi).padStart(4,'0');
-function resize(){const r=canvas.getBoundingClientRect();dpr=Math.min(devicePixelRatio||1,2);W=Math.max(1,r.width);H=Math.max(1,r.height);canvas.width=Math.round(W*dpr);canvas.height=Math.round(H*dpr);ctx.setTransform(dpr,0,0,dpr,0,0);catcher.x=Math.min(W-catcher.w/2,Math.max(catcher.w/2,catcher.x||W/2));draw()}
+function resize(){const r=canvas.getBoundingClientRect();dpr=Math.min(devicePixelRatio||1,2);W=Math.max(1,r.width);H=Math.max(1,r.height);canvas.width=Math.round(W*dpr);canvas.height=Math.round(H*dpr);ctx.setTransform(dpr,0,0,dpr,0,0);catcher.x=Math.min(W-catcher.w/2,Math.max(catcher.w/2,catcher.x||W/2));bomberX=Math.min(W-24,Math.max(24,bomberX));bomberTargetX=Math.min(W-24,Math.max(24,bomberTargetX));draw()}
 new ResizeObserver(resize).observe(canvas);
 function beep(f=440,d=.07,type='square',v=.06){try{if(!audio){const A=window.AudioContext||window.webkitAudioContext;if(!A)return;audio=new A()}if(audio.state==='suspended')audio.resume();const o=audio.createOscillator(),g=audio.createGain();o.type=type;o.frequency.value=f;g.gain.setValueAtTime(v,audio.currentTime);g.gain.exponentialRampToValueAtTime(.001,audio.currentTime+d);o.connect(g);g.connect(audio.destination);o.start();o.stop(audio.currentTime+d)}catch(e){}}
 function extraTraySound(){
@@ -120,8 +120,8 @@ function explosionSound(){
  }catch(e){}
 }
 function hud(){$('score').textContent=String(score).padStart(4,'0');$('hi').textContent=String(hi).padStart(4,'0');$('level').textContent=level;$('lives').textContent=lives}
-function start(){score=0;level=1;lives=3;bombs=[];particles=[];explosions=[];missPause=0;waveClearing=false;clearWait=-1;gameOverPending=false;catcher.x=W/2;spawn=.4;playing=true;paused=false;$('intro').classList.add('hidden');$('over').classList.add('hidden');$('pause').classList.add('hidden');hud();last=performance.now();beep(660,.12);requestAnimationFrame(loop)}
-function bomb(){const lane=Math.random(),x=lane<.34?W*.18:lane<.67?W*.5:W*.82;bombs.push({x:x+(Math.random()-.5)*W*.12,y:35,r:8,vy:(1.45+level*.22+Math.random()*.55),spin:Math.random()*6,dead:false})}
+function start(){score=0;level=1;lives=3;bombs=[];particles=[];explosions=[];missPause=0;waveClearing=false;clearWait=-1;gameOverPending=false;catcher.x=W/2;bomberX=W/2;bomberTargetX=W/2;spawn=.4;playing=true;paused=false;$('intro').classList.add('hidden');$('over').classList.add('hidden');$('pause').classList.add('hidden');hud();last=performance.now();beep(660,.12);requestAnimationFrame(loop)}
+function bomb(){const lane=Math.random(),x=Math.max(24,Math.min(W-24,(lane<.34?W*.18:lane<.67?W*.5:W*.82)+(Math.random()-.5)*W*.12));bomberTargetX=x;bombs.push({x,y:35,r:8,vy:(1.45+level*.22+Math.random()*.55),spin:Math.random()*6,dead:false})}
 function burst(x,y){for(let i=0;i<10;i++){const a=Math.random()*Math.PI*2,s=1+Math.random()*3;particles.push({x,y,vx:Math.cos(a)*s,vy:Math.sin(a)*s,t:.45})}}
 function lose(missed){
  // Congela a rodada: remove imediatamente todas as bombas ativas e transforma cada uma em explosão.
@@ -136,6 +136,7 @@ function lose(missed){
  if(lives<=0)gameOverPending=true;
 }
 function update(dt){
+ if(!waveClearing){const dx=bomberTargetX-bomberX,step=260*dt;bomberX+=Math.sign(dx)*Math.min(Math.abs(dx),step)}
  const countdownEl=$('countdown');
  const showCountdown=waveClearing&&clearWait>=0&&!gameOverPending;
  if(countdownEl){const isReady=clearWait>1;countdownEl.textContent=isReady?'Ready?':'Go!';countdownEl.style.color=isReady?'#d71920':'#168a36';countdownEl.classList.toggle('hidden',!showCountdown)}
@@ -191,7 +192,7 @@ function update(dt){
  for(let i=particles.length-1;i>=0;i--){const p=particles[i];p.x+=p.vx*dt*60;p.y+=p.vy*dt*60;p.t-=dt;if(p.t<=0)particles.splice(i,1)}
 }
 function drawBomber(){
- const x=W/2,y=24,s=Math.max(1,Math.min(1.35,W/720));
+ const x=bomberX,y=24,s=Math.max(1,Math.min(1.35,W/720));
  ctx.save();ctx.translate(x,y);ctx.scale(s,s);
  // Chapéu e cabelo
  ctx.fillStyle='#171717';ctx.fillRect(-24,-15,48,7);ctx.fillRect(-18,-22,36,8);
