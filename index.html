@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="theme-color" content="#000000">
-<meta name="app-version" content="kaboom-bomber-movement-v20">
+<meta name="app-version" content="kaboom-trays-bombs-v21">
 <link rel="apple-touch-icon" sizes="180x180" href="kaboom-home-icon.png">
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -53,7 +53,7 @@ async function submitGlobalRecord(){
  }catch(error){window.alert('Não foi possível salvar o recorde global. Verifique sua conexão e tente novamente.');}
 }
 
-let W=960,H=540,dpr=1,score=0,hi=0,level=1,lives=3,playing=false,paused=false,last=0,spawn=0,bombs=[],particles=[],explosions=[],missPause=0,waveClearing=false,clearWait=-1,gameOverPending=false,catcher={x:480,w:114.4},bomberX=480,bomberTargetX=480,pointer=null,audio=null;
+let W=960,H=540,dpr=1,score=0,hi=0,level=1,bombSpeedLevel=1,lives=3,playing=false,paused=false,last=0,spawn=0,bombs=[],particles=[],explosions=[],missPause=0,waveClearing=false,clearWait=-1,gameOverPending=false,catcher={x:480,w:125.84},bomberX=480,bomberTargetX=480,pointer=null,audio=null;
 $('hi').textContent=String(hi).padStart(4,'0');
 function resize(){const r=canvas.getBoundingClientRect();dpr=Math.min(devicePixelRatio||1,2);W=Math.max(1,r.width);H=Math.max(1,r.height);canvas.width=Math.round(W*dpr);canvas.height=Math.round(H*dpr);ctx.setTransform(dpr,0,0,dpr,0,0);catcher.x=Math.min(W-catcher.w/2,Math.max(catcher.w/2,catcher.x||W/2));bomberX=Math.min(W-24,Math.max(24,bomberX));bomberTargetX=Math.min(W-24,Math.max(24,bomberTargetX));draw()}
 new ResizeObserver(resize).observe(canvas);
@@ -120,8 +120,8 @@ function explosionSound(){
  }catch(e){}
 }
 function hud(){$('score').textContent=String(score).padStart(4,'0');$('hi').textContent=String(hi).padStart(4,'0');$('level').textContent=level;$('lives').textContent=lives}
-function start(){score=0;level=1;lives=3;bombs=[];particles=[];explosions=[];missPause=0;waveClearing=false;clearWait=-1;gameOverPending=false;catcher.x=W/2;bomberX=W/2;bomberTargetX=W/2;spawn=.4;playing=true;paused=false;$('intro').classList.add('hidden');$('over').classList.add('hidden');$('pause').classList.add('hidden');hud();last=performance.now();beep(660,.12);requestAnimationFrame(loop)}
-function bomb(){const lane=Math.random(),x=Math.max(24,Math.min(W-24,(lane<.34?W*.18:lane<.67?W*.5:W*.82)+(Math.random()-.5)*W*.12));bomberTargetX=x;bombs.push({x,y:35,r:8,vy:(1.45+level*.22+Math.random()*.55),spin:Math.random()*6,dead:false})}
+function start(){score=0;level=1;bombSpeedLevel=1;lives=3;bombs=[];particles=[];explosions=[];missPause=0;waveClearing=false;clearWait=-1;gameOverPending=false;catcher.x=W/2;bomberX=W/2;bomberTargetX=W/2;spawn=.4;playing=true;paused=false;$('intro').classList.add('hidden');$('over').classList.add('hidden');$('pause').classList.add('hidden');hud();last=performance.now();beep(660,.12);requestAnimationFrame(loop)}
+function bomb(){const lane=Math.random(),x=Math.max(24,Math.min(W-24,(lane<.34?W*.18:lane<.67?W*.5:W*.82)+(Math.random()-.5)*W*.12));bomberTargetX=x;bombs.push({x,y:35,r:8,vy:(1.45+bombSpeedLevel*.22+Math.random()*.55),spin:Math.random()*6,dead:false})}
 function burst(x,y){for(let i=0;i<10;i++){const a=Math.random()*Math.PI*2,s=1+Math.random()*3;particles.push({x,y,vx:Math.cos(a)*s,vy:Math.sin(a)*s,t:.45})}}
 function lose(missed){
  // Congela a rodada: remove imediatamente todas as bombas ativas e transforma cada uma em explosão.
@@ -131,6 +131,7 @@ function lose(missed){
  fallen.forEach((b,i)=>explosions.push({x:b.x,y:b.y,t:0,d:1.05,delay:i*.3,played:i===0}));
  waveClearing=true;
  clearWait=-1;
+ bombSpeedLevel=1;
  explosionSound();
  lives--;hud();
  if(lives<=0)gameOverPending=true;
@@ -184,7 +185,7 @@ function update(dt){
   if(caught){
    burst(b.x,b.y);bombs.splice(i,1);const previousScore=score;score+=10;catchSound();
    if(Math.floor(score/1000)>Math.floor(previousScore/1000)&&lives<3){lives++;extraTraySound()}
-   const next=1+Math.floor(score/150);if(next>level){level=next;beep(980,.18,'triangle',.08)}
+   const next=1+Math.floor(score/150);if(next>level){level=next;bombSpeedLevel=level;beep(980,.18,'triangle',.08)}
    if(score>hi)hi=score;hud();continue;
   }
   if(b.y>H-18){lose(b);break}
@@ -216,7 +217,7 @@ ctx.fillStyle='#e5dcc7';for(let i=0;i<30;i++){const x=(i*137.3)%W,y=(i*71.9)%H;c
 drawBomber();
 ctx.strokeStyle='#c9bea2';ctx.lineWidth=2;ctx.setLineDash([5,10]);ctx.beginPath();ctx.moveTo(0,H-15);ctx.lineTo(W,H-15);ctx.stroke();ctx.setLineDash([]);
 for(const b of bombs){
- ctx.save();ctx.translate(b.x,b.y);ctx.rotate(Math.sin(b.spin)*.10);
+ ctx.save();ctx.translate(b.x,b.y);ctx.rotate(Math.sin(b.spin)*.10);ctx.scale(1.1,1.1);
  // pavio curvo, chama e corpo preto com brilho sutil
  ctx.strokeStyle='#171717';ctx.lineWidth=2.5;ctx.lineCap='round';
  ctx.beginPath();ctx.moveTo(0,-b.r+2);ctx.quadraticCurveTo(5,-b.r-7,2,-b.r-10);ctx.stroke();
@@ -226,7 +227,7 @@ for(const b of bombs){
  ctx.fillStyle='#171717';ctx.fillRect(-b.r*.58,b.r*.72,b.r*1.16,3);
  ctx.restore()
 }
-const trays=[{y:H-157.4,w:catcher.w-19.8,color:'#009739'},{y:H-111.2,w:catcher.w-9.9,color:'#FFDF00'},{y:H-65,w:catcher.w,color:'#002776'}].slice(3-lives);trays.forEach(tray=>{const x=catcher.x,w=tray.w,h=18.7,inset=8.8;ctx.fillStyle=tray.color;ctx.beginPath();ctx.moveTo(x-w/2,tray.y);ctx.lineTo(x-w/2+inset,tray.y+h);ctx.lineTo(x+w/2-inset,tray.y+h);ctx.lineTo(x+w/2,tray.y);ctx.closePath();ctx.fill()});
+const trays=[{y:H-157.4,w:catcher.w-19.8,color:'#009739'},{y:H-111.2,w:catcher.w-9.9,color:'#FFDF00'},{y:H-65,w:catcher.w,color:'#002776'}].slice(3-lives);trays.forEach(tray=>{const x=catcher.x,w=tray.w*1.1,h=20.57,inset=9.68;ctx.fillStyle=tray.color;ctx.beginPath();ctx.moveTo(x-w/2,tray.y);ctx.lineTo(x-w/2+inset,tray.y+h);ctx.lineTo(x+w/2-inset,tray.y+h);ctx.lineTo(x+w/2,tray.y);ctx.closePath();ctx.fill()});
 for(const p of particles){ctx.globalAlpha=Math.max(0,p.t/.45);ctx.fillStyle='#171717';ctx.fillRect(p.x,p.y,3,3)}ctx.globalAlpha=1;
 for(const e of explosions){if(e.delay>0)continue;const q=Math.min(1,e.t/e.d),radius=8+q*42,alpha=1-q;
  ctx.save();ctx.globalAlpha=alpha;
