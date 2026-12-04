@@ -137,7 +137,7 @@ function lose(missed){
 }
 function update(dt){
  const countdownEl=$('countdown');
- const showCountdown=waveClearing&&!gameOverPending&&clearWait>=0;
+ const showCountdown=waveClearing&&clearWait>=0;
  if(countdownEl){countdownEl.textContent=clearWait>1?'Ready?':'Go!';countdownEl.classList.toggle('hidden',!showCountdown)}
  if(waveClearing){
   // Não há lançamentos enquanto existir qualquer explosão na tela.
