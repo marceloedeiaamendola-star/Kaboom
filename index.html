@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="theme-color" content="#000000">
-<meta name="app-version" content="kaboom-record-name-v24">
+<meta name="app-version" content="kaboom-record-name-v25">
 <link rel="apple-touch-icon" sizes="180x180" href="kaboom-home-icon.png">
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -13,12 +13,12 @@
 <title>KABOOM! — Atari Arcade</title>
 <style>
 :root{color-scheme:light}*{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#f3f0df;color:#171717;font-family:ui-monospace,SFMono-Regular,Menlo,monospace;touch-action:none}body{display:grid;place-items:center}.cabinet{width:100vw;height:100dvh;display:flex;flex-direction:column;padding:clamp(5px,1.5vw,14px);gap:6px;max-width:1400px}.top{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:26px;color:#4a4030;font-size:clamp(10px,1.7vw,15px);letter-spacing:.12em}.logo{font-weight:1000;font-size:clamp(18px,3vw,30px);color:#ffdf48;text-shadow:3px 3px #b52a25,0 0 14px #ffb52c;letter-spacing:.12em}.hud{display:flex;gap:clamp(12px,3vw,36px);align-items:center;justify-content:flex-end;flex:1}.hud span{color:#171717;font-weight:900}.arena{position:relative;flex:1;min-height:0;border:3px solid #a65d2e;background:#f5f1df;box-shadow:inset 0 0 0 3px #d6c9a6,0 0 16px #7d6c4433;overflow:hidden}canvas{display:block;width:100%;height:100%;touch-action:none}.overlay{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;background:#f5f1dfed;padding:16px}.overlay h1{font-size:clamp(32px,8vw,76px);margin:0;color:#b8322c;text-shadow:3px 3px #e1bd45;letter-spacing:.12em}.overlay p{font-size:clamp(10px,1.8vw,15px);line-height:1.6;color:#3d382f;max-width:650px}.brandmark{font-weight:1000;font-size:clamp(16px,3.3vw,27px);letter-spacing:.18em;color:#171717;margin-bottom:5px}.brandmark span{font-size:.62em;color:#b8322c;letter-spacing:.2em}.pixqr{display:block;width:min(34vh, min(52vw, 220px));height:auto;max-height:40%;object-fit:contain;background:#fff;padding:3px;border:2px solid #171717;flex:0 1 auto;min-height:0}.overlay#donation{gap:clamp(4px,1.1vh,10px);padding:clamp(6px,1.5vh,14px);overflow-y:auto;justify-content:center}.overlay#donation h1{font-size:clamp(20px,5vh,42px);flex:0 0 auto}.overlay#donation p{font-size:clamp(9px,1.6vh,13px);line-height:1.25;margin:0;flex:0 0 auto}.overlay#donation button{flex:0 0 auto;padding:8px 18px;font-size:clamp(10px,1.6vh,14px)}.overlay .donate{margin-top:8px;background:#f5f1df;color:#a92c28;border:2px solid #a92c28;box-shadow:none;padding:8px 20px;font-size:clamp(11px,1.6vw,14px)}.overlay button{font:inherit;font-weight:900;letter-spacing:.14em;padding:12px 28px;background:#a92c28;color:#fff;border:3px solid #ffdc55;box-shadow:4px 4px #54201f;font-size:clamp(13px,2vw,18px)}.hidden{display:none!important}.bottom{display:flex;justify-content:space-between;color:#b99575;font-size:clamp(8px,1.3vw,11px);letter-spacing:.08em}.hint{color:#9a2b25}.countdown{position:absolute;inset:0;z-index:20;display:flex;align-items:center;justify-content:center;pointer-events:none;color:#171717;font-weight:1000;letter-spacing:.04em;font-size:clamp(40px,9vw,72px);text-shadow:0 2px 0 #fff;background:#f5f1df66}@media(orientation:portrait){.cabinet:after{content:"GIRE O IPHONE PARA JOGAR";position:fixed;inset:0;z-index:10;display:grid;place-items:center;text-align:center;background:#f5f1df;color:#171717;font-weight:900;font-size:clamp(20px,7vw,34px);letter-spacing:.12em;padding:30px}.arena{visibility:hidden}}@media(max-height:390px){.cabinet{gap:3px;padding:4px}.top{min-height:20px}.logo{font-size:18px}.arena{border-width:2px}}
-.global-record{margin:clamp(5px,1.2vh,12px) 0;padding:8px 18px;border:2px solid #b8322c;background:#171717;color:#f5f1df;box-shadow:3px 3px #e1bd45;min-width:min(82vw,390px)}.global-record .record-title{color:#ffdf48;font-weight:1000;font-size:clamp(12px,2.1vw,18px);letter-spacing:.12em}.global-record .record-line{font-size:clamp(17px,3.4vw,28px);font-weight:1000;margin-top:3px}.global-record .record-player{color:#ffdf48;font-size:.72em;margin-left:8px}.record-status{font-size:10px!important;margin:3px 0 0!important}</style>
+.global-record{margin:clamp(5px,1.2vh,12px) 0;padding:8px 18px;border:2px solid #b8322c;background:#171717;color:#f5f1df;box-shadow:3px 3px #e1bd45;min-width:min(82vw,390px)}.global-record .record-title{color:#ffdf48;font-weight:1000;font-size:clamp(12px,2.1vw,18px);letter-spacing:.12em}.global-record .record-line{font-size:clamp(17px,3.4vw,28px);font-weight:1000;margin-top:3px}.global-record .record-player{color:#ffdf48;font-size:.72em;margin-left:8px}.record-status{font-size:10px!important;margin:3px 0 0!important}.record-modal{position:absolute;inset:0;z-index:40;display:flex;align-items:center;justify-content:center;background:#17171799;padding:16px}.record-dialog{width:min(92%,560px);padding:clamp(18px,4vw,30px);background:#f5f1df;border:3px solid #a65d2e;box-shadow:5px 5px #54201f;text-align:center;display:flex;flex-direction:column;align-items:center;gap:12px}.record-dialog h2{margin:0;color:#b8322c;font-size:clamp(17px,3vw,26px)}.record-dialog p{margin:0;color:#3d382f;font-size:clamp(11px,1.8vw,15px)}.record-dialog input{width:100%;max-width:500px;min-width:0;height:58px;padding:10px 14px;border:2px solid #a65d2e;border-radius:4px;background:#fff;color:#171717;font:700 clamp(17px,2.5vw,22px) ui-monospace,monospace;letter-spacing:.04em;touch-action:auto}.record-dialog input:focus{outline:3px solid #e1bd45;outline-offset:2px}.record-dialog button{margin-top:4px}.record-dialog .record-error{color:#b8322c;min-height:1em;font-weight:900}</style>
 </head>
 <body>
 <main class="cabinet">
 <header class="top"><div class="logo">KABOOM!</div><div class="hud"><div>SCORE <span id="score">0000</span></div><div>HI <span id="hi">0000</span></div><div>LEVEL <span id="level">1</span></div><div>VIDAS <span id="lives">3</span></div></div></header>
-<section class="arena"><canvas id="game"></canvas><div id="countdown" class="countdown hidden">Ready?</div>
+<section class="arena"><canvas id="game"></canvas><div id="countdown" class="countdown hidden">Ready?</div><div id="recordNameModal" class="record-modal hidden"><form id="recordNameForm" class="record-dialog"><h2>🏆 NOVO ALL GAMERS RECORD!</h2><p>Digite seu nome para registrar seu recorde.</p><input id="recordNameInput" type="text" maxlength="20" autocomplete="nickname" placeholder="Seu nome (até 20 caracteres)" required><p id="recordNameError" class="record-error"></p><button type="submit">REGISTRAR RECORDE</button></form></div>
 <div class="overlay" id="intro"><div class="brandmark">MR@ <span>SYSTEMS</span></div><h1>KABOOM!</h1><p>O MAD BOMBER ESTÁ DE VOLTA!<br>Deslize o dedo pela tela para mover os três capturadores.<br>Capture as bombas antes que atinjam o chão!</p><div class="global-record"><div class="record-title">🏆 ALL GAMERS RECORD</div><div class="record-line"><span id="globalScore">0000</span><span class="record-player" id="globalPlayer">ATARI</span></div><p class="record-status" id="recordStatus">RECORD GLOBAL</p></div><button id="start">START GAME</button><button id="donate" class="donate">♥ DOAR</button><p>CONTROLE: ARRASTE O DEDO PARA OS LADOS</p></div>
 <div class="overlay hidden" id="over"><h1>GAME OVER</h1><p id="final"></p><button id="again">JOGAR NOVAMENTE</button></div>
 <div class="overlay hidden" id="pause"><h1>PAUSADO</h1><button id="resume">CONTINUAR</button></div>
@@ -39,15 +39,22 @@ async function loadGlobalRecord(){
   if(rows.length){globalRecord=rows[0];$('globalScore').textContent=String(globalRecord.score).padStart(4,'0');$('globalPlayer').textContent=globalRecord.player_name;$('recordStatus').textContent='RECORD GLOBAL';}
  }catch(error){$('recordStatus').textContent='RECORD GLOBAL INDISPONÍVEL';}
 }
+function requestRecordName(){
+ return new Promise(resolve=>{
+  const modal=$('recordNameModal'),form=$('recordNameForm'),input=$('recordNameInput'),error=$('recordNameError');
+  input.value='';error.textContent='';modal.classList.remove('hidden');
+  setTimeout(()=>input.focus(),50);
+  form.onsubmit=e=>{
+   e.preventDefault();
+   const name=input.value.trim().replace(/[<>]/g,'').slice(0,20).trim();
+   if(!name){error.textContent='Nome obrigatório. Não deixe o campo em branco.';input.focus();return;}
+   modal.classList.add('hidden');form.onsubmit=null;resolve(name);
+  };
+ });
+}
 async function submitGlobalRecord(){
  if(score<=Number(globalRecord.score||0))return;
- let name='';
- while(!name){
-  const entered=window.prompt('🏆\nNOVO ALL GAMERS RECORD!\nDigite seu nome (até 12 caracteres) e aguarde a confirmação de que seu recorde foi registrado.');
-  if(entered===null){window.alert('Para registrar o recorde, é obrigatório informar um nome.');continue;}
-  name=entered.trim().replace(/[<>]/g,'').slice(0,12).trim();
-  if(!name)window.alert('Nome obrigatório. Não deixe o campo em branco.');
- }
+ const name=await requestRecordName();
  try{
   const response=await fetch(SUPABASE_URL+'/rest/v1/rpc/submit_all_gamers_record',{method:'POST',headers:{apikey:SUPABASE_KEY,Authorization:'Bearer '+SUPABASE_KEY,'Content-Type':'application/json'},body:JSON.stringify({p_name:name,p_score:score})});
   if(!response.ok)throw new Error('HTTP '+response.status);
