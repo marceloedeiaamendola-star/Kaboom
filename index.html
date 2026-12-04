@@ -41,7 +41,7 @@ async function loadGlobalRecord(){
 }
 async function submitGlobalRecord(){
  if(score<=Number(globalRecord.score||0))return;
- const entered=window.prompt('NOVO ALL GAMERS RECORD!\\nDigite seu nome (até 12 caracteres):');
+ const entered=window.prompt('🏆 \\nNOVO ALL GAMERS RECORD!\\nDigite seu nome (até 12 caracteres) e aguarde a confirmação de que seu recorde foi registrado.');
  if(entered===null)return;
  const name=entered.trim().replace(/[<>]/g,'').slice(0,12);
  if(!name){window.alert('Nome inválido. O recorde não foi enviado.');return;}
