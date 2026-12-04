@@ -165,7 +165,7 @@ function update(dt){
       $('final').textContent='PONTUAÇÃO: '+String(score).padStart(4,'0');
       $('over').classList.remove('hidden');
       submitGlobalRecord();
-     }else spawn=2;
+     }else spawn=0;
     }
    }
   }
@@ -222,7 +222,7 @@ for(const b of bombs){
  ctx.fillStyle='#171717';ctx.fillRect(-b.r*.58,b.r*.72,b.r*1.16,3);
  ctx.restore()
 }
-const trays=[{y:H-157.4,w:catcher.w-19.8,color:'#38c9ed'},{y:H-111.2,w:catcher.w-9.9,color:'#f2c94c'},{y:H-65,w:catcher.w,color:'#ef704b'}].slice(3-lives);trays.forEach(tray=>{const x=catcher.x,w=tray.w,h=18.7,inset=8.8;ctx.fillStyle=tray.color;ctx.beginPath();ctx.moveTo(x-w/2,tray.y);ctx.lineTo(x-w/2+inset,tray.y+h);ctx.lineTo(x+w/2-inset,tray.y+h);ctx.lineTo(x+w/2,tray.y);ctx.closePath();ctx.fill()});
+const trays=[{y:H-157.4,w:catcher.w-19.8,color:'#009739'},{y:H-111.2,w:catcher.w-9.9,color:'#FFDF00'},{y:H-65,w:catcher.w,color:'#002776'}].slice(3-lives);trays.forEach(tray=>{const x=catcher.x,w=tray.w,h=18.7,inset=8.8;ctx.fillStyle=tray.color;ctx.beginPath();ctx.moveTo(x-w/2,tray.y);ctx.lineTo(x-w/2+inset,tray.y+h);ctx.lineTo(x+w/2-inset,tray.y+h);ctx.lineTo(x+w/2,tray.y);ctx.closePath();ctx.fill()});
 for(const p of particles){ctx.globalAlpha=Math.max(0,p.t/.45);ctx.fillStyle='#171717';ctx.fillRect(p.x,p.y,3,3)}ctx.globalAlpha=1;
 for(const e of explosions){if(e.delay>0)continue;const q=Math.min(1,e.t/e.d),radius=8+q*42,alpha=1-q;
  ctx.save();ctx.globalAlpha=alpha;
@@ -233,6 +233,8 @@ for(const e of explosions){if(e.delay>0)continue;const q=Math.min(1,e.t/e.d),rad
  ctx.fillStyle='#171717';for(let k=0;k<8;k++){const a=k*Math.PI/4,rr=radius*1.12;ctx.fillRect(e.x+Math.cos(a)*rr-2,e.y+Math.sin(a)*rr-2,4,4)}
  ctx.restore();
  }}
+if(waveClearing&&clearWait>=0){ctx.save();ctx.textAlign='center';ctx.textBaseline='middle';ctx.font='900 '+Math.max(34,Math.min(64,W*.09))+'px ui-monospace,monospace';ctx.fillStyle='#171717';ctx.shadowColor='#f5f1df';ctx.shadowBlur=8;ctx.fillText(clearWait>1?'Ready?':'Go!',W/2,H*.46);ctx.restore();}
+
 function loop(t){if(!playing||paused)return;const dt=Math.min((t-last)/1000,.04);last=t;update(dt);draw();requestAnimationFrame(loop)}
 function move(e){const r=canvas.getBoundingClientRect();catcher.x=Math.max(catcher.w/2,Math.min(W-catcher.w/2,e.clientX-r.left))}
 canvas.addEventListener('pointerdown',e=>{e.preventDefault();pointer=e.pointerId;canvas.setPointerCapture(pointer);move(e)});canvas.addEventListener('pointermove',e=>{if(pointer===e.pointerId){e.preventDefault();move(e)}});function end(e){if(pointer===e.pointerId)pointer=null}canvas.addEventListener('pointerup',end);canvas.addEventListener('pointercancel',end);
