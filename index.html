@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="theme-color" content="#000000">
-<meta name="app-version" content="kaboom-home-icon-fix-v15">
+<meta name="app-version" content="kaboom-trays-v16">
 <link rel="apple-touch-icon" sizes="180x180" href="kaboom-home-icon.png">
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -175,7 +175,7 @@ function update(dt){
  if(spawn<=0){bomb();if(level>=3&&Math.random()<Math.min(.55,.12+level*.025))bomb();spawn=Math.max(.28,1.05-level*.065)}
  for(let i=bombs.length-1;i>=0;i--){
   const b=bombs[i];b.y+=b.vy*dt*60;b.spin+=dt*5;
-  const catcherY=H-65,tiers=[catcherY,catcherY-46.2,catcherY-92.4].slice(0,lives);let caught=false;
+  const catcherY=H-65,tiers=[catcherY-92.4,catcherY-46.2,catcherY].slice(3-lives);let caught=false;
   for(let j=0;j<tiers.length;j++){const y=tiers[j];if(b.y+b.r>=y-5&&b.y-b.r<=y+8&&Math.abs(b.x-catcher.x)<=catcher.w/2+3){caught=true;break}}
   if(caught){
    burst(b.x,b.y);bombs.splice(i,1);const previousScore=score;score+=10;catchSound();
@@ -222,7 +222,7 @@ for(const b of bombs){
  ctx.fillStyle='#171717';ctx.fillRect(-b.r*.58,b.r*.72,b.r*1.16,3);
  ctx.restore()
 }
-const ys=[H-65,H-111.2,H-157.4].slice(0,lives);ys.forEach((y,i)=>{const x=catcher.x,w=catcher.w-(i*9.9),h=18.7,inset=8.8;ctx.fillStyle=['#38c9ed','#f2c94c','#ef704b'][i];ctx.beginPath();ctx.moveTo(x-w/2,y);ctx.lineTo(x-w/2+inset,y+h);ctx.lineTo(x+w/2-inset,y+h);ctx.lineTo(x+w/2,y);ctx.closePath();ctx.fill()});
+const trays=[{y:H-157.4,w:catcher.w-19.8,color:'#38c9ed'},{y:H-111.2,w:catcher.w-9.9,color:'#f2c94c'},{y:H-65,w:catcher.w,color:'#ef704b'}].slice(3-lives);trays.forEach(tray=>{const x=catcher.x,w=tray.w,h=18.7,inset=8.8;ctx.fillStyle=tray.color;ctx.beginPath();ctx.moveTo(x-w/2,tray.y);ctx.lineTo(x-w/2+inset,tray.y+h);ctx.lineTo(x+w/2-inset,tray.y+h);ctx.lineTo(x+w/2,tray.y);ctx.closePath();ctx.fill()});
 for(const p of particles){ctx.globalAlpha=Math.max(0,p.t/.45);ctx.fillStyle='#171717';ctx.fillRect(p.x,p.y,3,3)}ctx.globalAlpha=1;
 for(const e of explosions){if(e.delay>0)continue;const q=Math.min(1,e.t/e.d),radius=8+q*42,alpha=1-q;
  ctx.save();ctx.globalAlpha=alpha;
