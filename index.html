@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="theme-color" content="#000000">
-<meta name="app-version" content="kaboom-loss-scaling-v26">
+<meta name="app-version" content="kaboom-loss-scaling-v27">
 <link rel="apple-touch-icon" sizes="180x180" href="kaboom-home-icon.png">
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -63,7 +63,7 @@ async function submitGlobalRecord(){
  }catch(error){window.alert('Não foi possível salvar o recorde global. Verifique sua conexão e tente novamente.');}
 }
 
-let W=960,H=540,dpr=1,score=0,hi=0,level=1,bombSpeedLevel=1,bombCountLevel=1,difficultyScoreBase=0,lossCount=0,lossDifficultyMultiplier=1,lives=3,playing=false,paused=false,last=0,spawn=0,bombs=[],particles=[],explosions=[],missPause=0,waveClearing=false,clearWait=-1,gameOverPending=false,catcher={x:480,w:125.84},bomberX=480,bomberTargetX=480,pointer=null,audio=null;
+let W=960,H=540,dpr=1,score=0,hi=0,level=1,bombSpeedLevel=1,bombCountLevel=1,difficultyScoreBase=0,fallenBombCount=0,lossDifficultyMultiplier=1,lives=3,playing=false,paused=false,last=0,spawn=0,bombs=[],particles=[],explosions=[],missPause=0,waveClearing=false,clearWait=-1,gameOverPending=false,catcher={x:480,w:125.84},bomberX=480,bomberTargetX=480,pointer=null,audio=null;
 $('hi').textContent=String(hi).padStart(4,'0');
 function resize(){const r=canvas.getBoundingClientRect();dpr=Math.min(devicePixelRatio||1,2);W=Math.max(1,r.width);H=Math.max(1,r.height);canvas.width=Math.round(W*dpr);canvas.height=Math.round(H*dpr);ctx.setTransform(dpr,0,0,dpr,0,0);catcher.x=Math.min(W-catcher.w/2,Math.max(catcher.w/2,catcher.x||W/2));bomberX=Math.min(W-24,Math.max(24,bomberX));bomberTargetX=Math.min(W-24,Math.max(24,bomberTargetX));draw()}
 new ResizeObserver(resize).observe(canvas);
@@ -130,8 +130,8 @@ function explosionSound(){
  }catch(e){}
 }
 function hud(){$('score').textContent=String(score).padStart(4,'0');$('hi').textContent=String(hi).padStart(4,'0');$('level').textContent=level;$('lives').textContent=lives}
-function start(){score=0;level=1;bombSpeedLevel=1;bombCountLevel=1;difficultyScoreBase=0;lossCount=0;lossDifficultyMultiplier=1;lives=3;bombs=[];particles=[];explosions=[];missPause=0;waveClearing=false;clearWait=-1;gameOverPending=false;catcher.x=W/2;bomberX=W/2;bomberTargetX=W/2;spawn=.4;playing=true;paused=false;$('intro').classList.add('hidden');$('over').classList.add('hidden');$('pause').classList.add('hidden');hud();last=performance.now();beep(660,.12);requestAnimationFrame(loop)}
-function bomb(){const lane=Math.random(),x=Math.max(24,Math.min(W-24,(lane<.34?W*.18:lane<.67?W*.5:W*.82)+(Math.random()-.5)*W*.12));bomberTargetX=x;bombs.push({x,y:35,r:8,vy:(1.45+bombSpeedLevel*.22+Math.random()*.55)*lossDifficultyMultiplier,spin:Math.random()*6,dead:false})}
+function start(){score=0;level=1;bombSpeedLevel=1;bombCountLevel=1;difficultyScoreBase=0;fallenBombCount=0;lossDifficultyMultiplier=1;lives=3;bombs=[];particles=[];explosions=[];missPause=0;waveClearing=false;clearWait=-1;gameOverPending=false;catcher.x=W/2;bomberX=W/2;bomberTargetX=W/2;spawn=.4;playing=true;paused=false;$('intro').classList.add('hidden');$('over').classList.add('hidden');$('pause').classList.add('hidden');hud();last=performance.now();beep(660,.12);requestAnimationFrame(loop)}
+function bomb(){const lane=Math.random(),x=Math.max(24,Math.min(W-24,(lane<.34?W*.18:lane<.67?W*.5:W*.82)+(Math.random()-.5)*W*.12));bomberTargetX=x;bombs.push({x,y:35,r:8,vy:(1.67+Math.random()*.55)*lossDifficultyMultiplier+(bombSpeedLevel-1)*.22,spin:Math.random()*6,dead:false})}
 function burst(x,y){for(let i=0;i<10;i++){const a=Math.random()*Math.PI*2,s=1+Math.random()*3;particles.push({x,y,vx:Math.cos(a)*s,vy:Math.sin(a)*s,t:.45})}}
 function lose(missed){
  // Congela a rodada: remove imediatamente todas as bombas ativas e transforma cada uma em explosão.
@@ -144,8 +144,8 @@ function lose(missed){
  bombSpeedLevel=1;
  bombCountLevel=1;
  difficultyScoreBase=score;
- lossDifficultyMultiplier=Math.min(1.8,1.30+lossCount*.01);
- lossCount++;
+ fallenBombCount++;
+ lossDifficultyMultiplier=Math.min(1.8,1.29+fallenBombCount*.01);
  explosionSound();
  lives--;hud();
  if(lives<=0)gameOverPending=true;
@@ -191,7 +191,7 @@ function update(dt){
   return;
  }
  spawn-=dt;
- if(spawn<=0){bomb();if(bombCountLevel>=3&&Math.random()<Math.min(.85,(.12+bombCountLevel*.025)*lossDifficultyMultiplier))bomb();spawn=Math.max(.28,(1.05-bombCountLevel*.065)/lossDifficultyMultiplier)}
+ if(spawn<=0){bomb();if(bombCountLevel>=3&&Math.random()<Math.min(.85,(.12+bombCountLevel*.025)*lossDifficultyMultiplier))bomb();spawn=Math.max(.28,(.985/lossDifficultyMultiplier)-((bombCountLevel-1)*.065))}
  for(let i=bombs.length-1;i>=0;i--){
   const b=bombs[i];b.y+=b.vy*dt*60;b.spin+=dt*5;
   const catcherY=H-65,tiers=[catcherY-92.4,catcherY-46.2,catcherY].slice(3-lives);let caught=false;
